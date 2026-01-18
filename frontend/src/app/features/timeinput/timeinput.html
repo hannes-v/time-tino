@@ -1,13 +1,31 @@
-<div class="navbar shadow-sm transition duration-500" [class.bg-green-900]="isRunning()" [class.bg-amber-900]="!isRunning()">
+@let seconds = timer.elapsedSeconds();
+@let running = timer.isRunning();
+
+<div class="navbar shadow-sm transition duration-500" [class.bg-primary]="running" [class.bg-secondary]="!running">
   <div class="navbar-start">
-    <form class="flex items-center">
-      <label for="tags">Choose a tag to work on:</label>
-      <button (click)="openTagSelector()" class="btn btn-xs btn-outline ml-2 mb-2">{{selectedTagXXX}}</button>
-      <p>.  </p>
-     <small>Current: {{ elapsedSeconds() }}s</small>
+    <form class="flex items-center" [class.text-primary-content]="running" [class.text-secondary-content]="!running">
+      <label for="tags">You are working on:</label>
+      <a (click)="openTagSelector()" class="link-primary link-hover">
+        <span [textContent]="selectedTagXXX() || 'Select Tag'"></span>
+      </a>
+    
     </form>
-</div>
-    <div class="navbar-end">
-      <button type="button" (click)="isRunning() ? stop() : start()" class="btn btn-secondary">{{ isRunning() ? "Stop Timer" : "Start New Timer" }}</button>
-    </div>
+  </div>
+  <div class="navbar-end">
+    <button type="button" (click)="running ? timer.stop() : timer.start(selectedTagXXX())" class="btn btn-neutral ">
+      @if(running) {
+        Stop Timer
+      } else {
+        Start New Timer
+      }
+    </button>
+  </div>
+  <span class="countdown font-mono text-lg pl-1.5" [class.text-primary-content]="running" [class.text-secondary-content]="!running">
+  <span 
+  [style.--value]="seconds" 
+  aria-live="polite" 
+  [aria-label]="seconds"
+  [textContent]="seconds">
+  </span>
+ </span>
 </div>

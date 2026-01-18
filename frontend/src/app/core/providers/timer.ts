@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from "@angular/core";
+import { computed, Injectable, inject, signal } from "@angular/core";
 import type { Item } from "../../shared/models/Item";
 import { MockItemService } from "./MockItemService";
 
@@ -7,9 +7,9 @@ import { MockItemService } from "./MockItemService";
 })
 export class Timer {
 	elapsedSeconds = signal<number>(0);
-	private intervalId: any = null;
+	private intervalId = signal<any>(null);
 	private currentItem: Item | null = null;
-
+	public isRunning = computed(() => this.intervalId() !== null);
 	private itemService = inject(MockItemService);
 
 	start(tag: string): void {
@@ -18,7 +18,7 @@ export class Timer {
 				console.log("Timer started:", response);
 				this.currentItem = response;
 
-				this.intervalId = this.startDisplayTimer();
+				this.intervalId.set(this.startDisplayTimer());
 			},
 			error: (err) => console.error("Backend Error:", err),
 		});
@@ -27,13 +27,13 @@ export class Timer {
 	startDisplayTimer(): any {
 		if (this.currentItem?.startedAt) {
 			const startTime = this.currentItem.startedAt;
-			const intervalId = setInterval(() => {
+			const tempId = setInterval(() => {
 				if (startTime) {
 					const now = Date.now();
 					this.elapsedSeconds.set(this.timeElapsed(startTime, now));
 				}
 			}, 1000);
-			return intervalId;
+			return tempId;
 		}
 	}
 
@@ -43,8 +43,8 @@ export class Timer {
 
 	stop(): void {
 		if (!this.currentItem) return;
-		this.stopDisplayTimer(this.intervalId);
-		this.intervalId = null;
+		this.stopDisplayTimer(this.intervalId());
+		this.intervalId.set(null);
 		this.elapsedSeconds.set(0);
 
 		const endTime = Date.now();
@@ -60,10 +60,6 @@ export class Timer {
 
 	reset(): void {
 		this.stop();
-	}
-
-	isRunning(): boolean {
-		return this.intervalId !== null;
 	}
 
 	timeElapsed = (start: number, end: number): number => {
