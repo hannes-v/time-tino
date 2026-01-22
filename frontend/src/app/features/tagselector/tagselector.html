@@ -1,8 +1,8 @@
-<h1>Tag Selector Component</h1>
+<p class="text-center pb-1">Select a project to work on</p>
 
 <div class="card bg-base-200">
     <div class="w-100">
-
+        
         <ul class="menu w-100">
             @for (option of options(); track option) {
                     <li class="swap-off" [class]="option === selectedOptionSignal() ? 'menu-active' : ''" (click)="onSelect(option)">

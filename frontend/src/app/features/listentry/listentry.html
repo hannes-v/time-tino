@@ -11,5 +11,5 @@
       
       <button type="button" class="btn btn-soft" [routerLink]="['/delete', item.id]" >edit</button>
     </div>
-    <small class="text-sm text-red-400">debug information [{{item.id}}]: {{ item.startedAt | date:'medium' }} - {{ item.endedAt | date:'medium' }}</small>
+    <small class="text-sm text-red-400">debug information {{item | json}}</small>
 </li>

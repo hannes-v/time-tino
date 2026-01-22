@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, inject, type Signal, signal } from "@angular/core";
 import {
 	Router,
 	RouterLink,
@@ -16,15 +16,7 @@ import type { Item } from "./shared/models/Item";
 
 @Component({
 	selector: "app-root",
-	imports: [
-		RouterOutlet,
-		Listentry,
-		Timeinput,
-		Overlay,
-		RouterLinkWithHref,
-		RouterLink,
-		Tagselector,
-	],
+	imports: [RouterOutlet, Listentry, Timeinput],
 	templateUrl: "./app.html",
 	styleUrls: [],
 })
@@ -32,20 +24,9 @@ export class App {
 	protected readonly title = signal("time-tino");
 	router = inject(Router);
 
-	constructor(private itemService: MockItemService) {}
-	allItems = signal<Item[]>([]);
+	itemService = inject(MockItemService);
 
-	ngOnInit(): void {
-		this.itemService.getItems().subscribe({
-			next: (items) => {
-				console.log("Fetched items:", items);
-				this.allItems.set(items);
-			},
-			error: (error) => {
-				console.error("Error fetching items:", error);
-			},
-		});
-	}
+	allItems = this.itemService.items; // -> Signal<Item[]>
 
 	openMoal() {
 		console.log("Opening modal");

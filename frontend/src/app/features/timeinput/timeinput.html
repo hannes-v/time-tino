@@ -12,12 +12,8 @@
     </form>
   </div>
   <div class="navbar-end">
-    <button type="button" (click)="running ? timer.stop() : timer.start(selectedTagXXX())" class="btn btn-neutral ">
-      @if(running) {
-        Stop Timer
-      } else {
-        Start New Timer
-      }
+    <button type="button" (click)="running ? timer.stop() : timer.start(selectedTagXXX() || '')" class="btn btn-neutral ">
+      Start / Stop Timer
     </button>
   </div>
   <span class="countdown font-mono text-lg pl-1.5" [class.text-primary-content]="running" [class.text-secondary-content]="!running">
