@@ -11,12 +11,13 @@ import { MockItemService } from "./core/providers/MockItemService";
 import { Listentry } from "./features/listentry/listentry";
 import { Tagselector } from "./features/tagselector/tagselector";
 import { Timeinput } from "./features/timeinput/timeinput";
+import { Loginbar } from "./shared/components/loginbar/loginbar";
 import { Overlay } from "./shared/components/overlay/overlay";
 import type { Item } from "./shared/models/Item";
 
 @Component({
 	selector: "app-root",
-	imports: [RouterOutlet, Listentry, Timeinput],
+	imports: [RouterOutlet, Listentry, Timeinput, Loginbar],
 	templateUrl: "./app.html",
 	styleUrls: [],
 })
