@@ -1,13 +1,12 @@
+import { JsonPipe } from "@angular/common";
 import {
 	Component,
 	type ElementRef,
 	effect,
-	Input,
 	inject,
 	input,
 	type OnDestroy,
-	type OnInit,
-	ViewChild,
+	type Signal,
 	viewChild,
 } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
@@ -21,7 +20,7 @@ import type { Item } from "../../models/Item";
 @Component({
 	selector: "app-overlay",
 	standalone: true,
-	imports: [],
+	imports: [JsonPipe],
 	templateUrl: "./overlay.html",
 	styleUrls: [],
 })
@@ -36,7 +35,7 @@ export class Overlay implements OnDestroy {
 
 	private dialogEl = viewChild<ElementRef<HTMLDialogElement>>("appDialog");
 
-	item = toSignal(
+	readonly item: Signal<Item | null> = toSignal(
 		toObservable(this.id).pipe(
 			switchMap((id) => (id ? this.itemService.getItemById(+id) : of(null))),
 			catchError((err) => {
@@ -44,6 +43,7 @@ export class Overlay implements OnDestroy {
 				return of(null);
 			}),
 		),
+		{ initialValue: null },
 	);
 
 	constructor() {
@@ -54,6 +54,9 @@ export class Overlay implements OnDestroy {
 				el.showModal();
 			}
 		});
+
+		console.log("Overlay initialized with id:", this.id());
+		console.log("Overlay initialized with item:", this.item());
 	}
 
 	getTags() {
