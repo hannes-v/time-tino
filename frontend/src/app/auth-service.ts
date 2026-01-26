@@ -12,7 +12,7 @@ export class AuthService {
 		return this.currentUser()?.accessToken || null;
 	}
 
-	login(username: string, password: string): Observable<any> {}
+	//login(username: string, password: string): Observable<any> {}
 
 	logout(): void {}
 }
