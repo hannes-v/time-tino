@@ -4,7 +4,7 @@
 
   <div class="join">
     <p>Hello</p>
-    <button class="btn btn-neutral">Log Out</button>
+    <button (click)="onLogout()" class="btn btn-neutral">Log Out</button>
   </div>
 </fieldset>
 } @else {
@@ -12,9 +12,9 @@
   <legend class="fieldset-legend">Log In</legend>
 
   <div class="join">
-    <input type="email" class="input" placeholder="Email">
-    <input type="password" class="input" placeholder="Password">
-    <button class="btn btn-neutral">Log In</button>
+    <input [formControl]="formdata.controls.username" type="email" class="input" placeholder="Email">
+    <input [formControl]="formdata.controls.password" type="password" class="input" placeholder="Password">
+    <button class="btn btn-neutral" (click)="onLogIn()">Log In</button>
   </div>
 </fieldset>
 }
