@@ -1,16 +1,21 @@
 @if(loggedIn()){
-    <p>You are logged in.</p>
+   <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
+  <legend class="fieldset-legend">You are logged in</legend>
+
+  <div class="join">
+    <p>Hello</p>
+    <button class="btn btn-neutral">Log Out</button>
+  </div>
+</fieldset>
 } @else {
  <fieldset class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4">
-  <legend class="fieldset-legend">LogIn</legend>
+  <legend class="fieldset-legend">Log In</legend>
 
-  <label class="label">Email</label>
-  <input type="email" class="input" placeholder="Email" />
-
-  <label class="label">Password</label>
-  <input type="password" class="input" placeholder="Password" />
-
-  <button class="btn btn-neutral mt-4">Login</button>
+  <div class="join">
+    <input type="email" class="input" placeholder="Email">
+    <input type="password" class="input" placeholder="Password">
+    <button class="btn btn-neutral">Log In</button>
+  </div>
 </fieldset>
 }
 
