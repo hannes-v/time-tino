@@ -6,6 +6,7 @@ from typing import Annotated
 from pwdlib import PasswordHash
 import jwt
 from jwt.exceptions import InvalidTokenError
+import os
 
 
 SECRET_KEY = "b579aac2136c477d349905c9b69505e0ee81c902c913f58d71dfe4d4b2f671db"
@@ -19,16 +20,8 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     username: str | None = None
 
-# --- FAKE DB & MODELS (Später in eigene Files/DB) ---
-fake_users_db = {
-    "johndoe": {
-        "username": "johndoe",
-        "full_name": "John Doe",
-        "email": "johndoe@example.com",
-        "hashed_password": "$argon2id$v=19$m=65536,t=3,p=4$wagCPXjifgvUFBzq4hqe3w$CYaIb8sB+wtD+Vu/P4uod1+Qof8h+1g7bbDlBID48Rc",
-        "disabled": False,
-    }
-}
+MASTER_USERNAME = os.getenv("APP_USERNAME", "admin")
+MASTER_PASSWORD_HASH = os.getenv("APP_PASSWORD_HASH")
 
 class User(BaseModel):
     username: str
@@ -44,8 +37,8 @@ password_hash = PasswordHash.recommended()
 # --- UTILS ---
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-def verify_password(plain_password, hashed_password):
-    return password_hash.verify(plain_password, hashed_password)
+def verify_password(plain_password, MASTER_PASSWORD_HASH):
+    return password_hash.verify(plain_password, MASTER_PASSWORD_HASH)
 
 def get_password_hash(password):
     return password_hash.hash(password)
@@ -60,30 +53,27 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
-def get_user(db, username: str):
-    if username in db:
-        user_dict = db[username]
-        return UserInDB(**user_dict)
+def get_master_user():
+    return UserInDB(
+        username=MASTER_USERNAME,
+        full_name="Admin",
+        hashed_password=MASTER_PASSWORD_HASH,
+        disabled=False
+    )
+
+def get_user(username: str):
+    if username == MASTER_USERNAME:
+        return get_master_user()
+    return None # Später hier die DB-Abfrage einbauen
+
 
 def fake_hash_password(password: str):
     return "fakehashed" + password
 
 # --- DEPENDENCIES ---
 async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)]):
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
-        if username is None:
-            raise credentials_exception
-        token_data = TokenData(username=username)
-    except InvalidTokenError:
-        raise credentials_exception
-    user = get_user(fake_users_db, username=token_data.username)
+    # ... (dein JWT Decode Logik)
+    user = get_user(username=token_data.username) # Nur noch Username übergeben
     if user is None:
         raise credentials_exception
     return user
@@ -96,10 +86,15 @@ async def get_current_active_user(
     return current_user
 
 
-def authenticate_user(fake_db, username: str, password: str):
-    user = get_user(fake_db, username)
+def authenticate_user(username: str, password: str):
+    user = get_user(username)
     if not user:
         return False
-    if not verify_password(password, user.hashed_password):
+    # WICHTIG: Prüfen, ob MASTER_PASSWORD_HASH überhaupt gesetzt ist!
+    if not MASTER_PASSWORD_HASH:
+        print("WARNUNG: APP_PASSWORD_HASH ist nicht gesetzt!")
         return False
-    return user
+    
+    if verify_password(password, user.hashed_password):
+        return user
+    return False
